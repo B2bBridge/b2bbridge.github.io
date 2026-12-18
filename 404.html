@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Redirecting...</title>
+<script>
+(function() {
+  var path = window.location.pathname;
+  // /xxx.syl -> /xxx/ ye yonlendir
+  if (path.endsWith('.syl')) {
+    var newPath = path.replace(/\.syl$/, '/');
+    window.location.replace(newPath + window.location.search + window.location.hash);
+    return;
+  }
+  // Diger 404'ler icin ana sayfaya don
+  window.location.replace('/');
+})();
+</script>
+</head>
+<body>
+<p>Redirecting...</p>
+</body>
+</html>
