@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign In — B2B BRIDGE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060d1a;--surf:#0b1628;--border:#1a2e4a;--a1:#00c9ff;--a2:#0066ff;--a3:#7b2fff;--tx:#e8f4ff;--mu:#6b8aaa;--err:#f87171;--ok:#4ade80}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column}
+nav{background:rgba(6,13,26,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-weight:800;font-size:1.05rem;color:var(--tx);text-decoration:none}.logo b{color:var(--a1)}
+.nav-links a{color:var(--mu);text-decoration:none;margin-left:1.5rem;font-size:.86rem;transition:color .2s}.nav-links a:hover{color:var(--tx)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:100%;max-width:420px}
+.card-icon{width:56px;height:56px;background:linear-gradient(135deg,rgba(0,102,255,.2),rgba(123,47,255,.2));border:1px solid rgba(0,201,255,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem}
+.card-icon svg{width:26px;height:26px;fill:none;stroke:var(--a1);stroke-width:1.8}
+.card-title{font-size:1.5rem;font-weight:800;margin-bottom:.4rem}
+.card-sub{color:var(--mu);font-size:.88rem;margin-bottom:2rem}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.8rem;color:var(--mu);margin-bottom:.35rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.field input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;color:var(--tx);font-size:.95rem;transition:border-color .2s;outline:none}
+.field input:focus{border-color:var(--a1)}
+.field input::placeholder{color:#3a5a74}
+.btn{width:100%;padding:.85rem;border-radius:8px;font-weight:700;font-size:.97rem;cursor:pointer;border:none;background:linear-gradient(135deg,var(--a2),var(--a3));color:#fff;transition:opacity .2s,transform .2s;margin-top:.3rem;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn:hover{opacity:.9;transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5}
+.msg{padding:.75rem 1rem;border-radius:8px;font-size:.88rem;margin-top:1rem;display:none}
+.msg.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--err)}
+.msg.ok{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--ok)}
+.bottom{text-align:center;margin-top:1.3rem;font-size:.86rem;color:var(--mu)}.bottom a{color:var(--a1);text-decoration:none}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/"><b>B2B</b> BRIDGE</a>
+  <div class="nav-links"><a href="/register/">Create Account</a><a href="/">Home</a></div>
+</nav>
+<main>
+  <div class="card">
+    <div class="card-icon">
+      <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+    </div>
+    <div class="card-title">Welcome back</div>
+    <div class="card-sub">Sign in to your B2B BRIDGE account</div>
+
+    <div class="field">
+      <label>E-mail Address</label>
+      <input type="email" id="email" placeholder="john@company.com" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="sifre" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+
+    <button class="btn" id="btn" onclick="doLogin()">
+      <span id="btn-text">Sign In</span>
+      <div class="spinner" id="spin"></div>
+      <svg id="btn-ico" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+    </button>
+    <div class="msg" id="msg"></div>
+    <div class="bottom">
+      Don't have an account? <a href="/register/">Create one</a>
+    </div>
+  </div>
+</main>
+
+<script src="/auth.js"></script>
+<script>
+// Zaten giriş yapmışsa yönlendir
+if (AUTH.isLoggedIn()) {
+  window.location.href = AUTH.isAdmin() ? '/admin/' : '/profile/';
+}
+
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text; el.className = 'msg ' + type; el.style.display = 'block';
+}
+
+async function doLogin() {
+  const btn  = document.getElementById('btn');
+  const spin = document.getElementById('spin');
+  const txt  = document.getElementById('btn-text');
+  const ico  = document.getElementById('btn-ico');
+  btn.disabled = true; spin.style.display = 'block'; txt.style.display = 'none'; ico.style.display = 'none';
+
+  const email = document.getElementById('email').value.trim();
+  const sifre = document.getElementById('sifre').value;
+
+  if (!email || !sifre) {
+    showMsg('Please fill in all fields.', 'err');
+    btn.disabled = false; spin.style.display = 'none'; txt.style.display = 'inline'; ico.style.display = 'block';
+    return;
+  }
+
+  const result = await AUTH.login(email, sifre);
+  btn.disabled = false; spin.style.display = 'none'; txt.style.display = 'inline'; ico.style.display = 'block';
+
+  if (result.ok) {
+    showMsg('Signing in...', 'ok');
+    setTimeout(() => { window.location.href = result.redirect; }, 700);
+  } else {
+    showMsg(result.msg, 'err');
+  }
+}
+</script>
+</body>
+</html>
