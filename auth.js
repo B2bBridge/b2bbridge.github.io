@@ -136,7 +136,7 @@ const AUTH = (() => {
     if (email.toLowerCase() === 'wintasarim' && await sha256(sifre + 'wintasarim') === superHash) {
       const adminUser = { id: 'superadmin', ad: 'Yönetici', soyad: '', email: 'wintasarim', admin: true, aktif: true };
       sessionSet(adminUser);
-      return { ok: true, user: adminUser, redirect: '/admin.html' };
+      return { ok: true, user: adminUser, redirect: '/admin/' };
     }
 
     const users = dbLoad();
@@ -148,7 +148,7 @@ const AUTH = (() => {
     if (!user.aktif) return { ok: false, msg: 'Hesabınız henüz aktifleştirilmedi. E-postanızı kontrol edin.' };
 
     sessionSet(user);
-    return { ok: true, user, redirect: '/profile.html' };
+    return { ok: true, user, redirect: '/profile/' };
   }
 
   // ── Şifre sıfırlama ──────────────────────────────────────────
@@ -214,11 +214,11 @@ const AUTH = (() => {
   // Sayfa yüklenince URL'i .syl uzantılı göster (sayfa yenilenmez)
   function sylUrl() {
     const map = {
-      '/login.html':    '/login.syl',
-      '/register.html': '/register.syl',
-      '/profile.html':  '/profile.syl',
-      '/activate.html': '/activate.syl',
-      '/admin.html':    '/admin.syl'
+      '/login/':    '/login.syl',
+      '/register/':    '/register.syl',
+      '/profile/':     '/profile.syl',
+      '/activate/':    '/activate.syl',
+      '/admin/':       '/admin.syl'
     };
     const path = window.location.pathname;
     if (map[path]) history.replaceState(null, '', map[path] + window.location.search);
