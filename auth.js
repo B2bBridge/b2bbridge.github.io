@@ -91,7 +91,11 @@ const AUTH = (() => {
     if (!sylambarHazir() || !sylsirHazir()) return null;
     try {
       // Config'den sifreli key'i oku
-      const key = await SylAmbar.configOku('mail_cfg', 'b2bb_site_2024');
+      // Once SylAmbar config'den al
+    let key = null;
+    try { key = await SylAmbar.configOku('mail_cfg', 'b2bb_site_2024'); } catch(e) {}
+    // SylAmbar'da yoksa localStorage'dan bak
+    if (!key) key = localStorage.getItem('b2bb_mk') || null;
       return key;
     } catch { return null; }
   }
