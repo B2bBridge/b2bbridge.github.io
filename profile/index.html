@@ -139,7 +139,10 @@ main{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem;display:grid;grid-templ
   </div>
 </main>
 
-<script src="/auth.js"></script>
+<!-- SYL Ecosystem -->
+  <script src="https://cdn.jsdelivr.net/gh/mustafa-soylu-full-stack-developer/sylsir@main/src/browser/sylsir.browser.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/mustafa-soylu-full-stack-developer/sylambar@main/src/browser/sylambar.browser.js"></script>
+  <script src="/auth.js"></script>
 <script>
 const user = AUTH.session();
 if (!user) { window.location.href = '/login/'; }
