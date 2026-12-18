@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Panel — B2B BRIDGE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060d1a;--surf:#0b1628;--border:#1a2e4a;--a1:#00c9ff;--a2:#0066ff;--a3:#7b2fff;--tx:#e8f4ff;--mu:#6b8aaa;--err:#f87171;--ok:#4ade80;--warn:#fbbf24}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+nav{background:rgba(6,13,26,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-weight:800;font-size:1.05rem;color:var(--tx);text-decoration:none}.logo b{color:var(--a1)}
+.admin-badge{background:linear-gradient(135deg,var(--a2),var(--a3));color:#fff;font-size:.72rem;padding:.2rem .6rem;border-radius:20px;font-weight:700;margin-left:.6rem}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.nav-right span{font-size:.82rem;color:var(--mu)}
+.btn-logout{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--err);padding:.4rem .9rem;border-radius:6px;font-size:.82rem;cursor:pointer;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem}
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:1.4rem}
+.stat-card .n{font-size:2rem;font-weight:900;color:var(--a1)}
+.stat-card .l{font-size:.78rem;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-top:.2rem}
+/* Tabs */
+.tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:.6rem 1.2rem;border-radius:8px 8px 0 0;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--mu);border:1px solid transparent;border-bottom:none;transition:all .2s;background:transparent}
+.tab.active{background:var(--surf);border-color:var(--border);color:var(--tx)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+/* Table */
+.panel{background:var(--surf);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.panel-head{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-head h2{font-size:1rem;font-weight:700}
+.search{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:7px;padding:.5rem .9rem;color:var(--tx);font-size:.86rem;outline:none;width:220px}
+.search:focus{border-color:var(--a1)}
+.search::placeholder{color:#3a5a74}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{background:rgba(0,0,0,.2);color:var(--mu);padding:.7rem 1rem;text-align:left;font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(0,201,255,.02)}
+.badge{display:inline-block;font-size:.72rem;padding:.18rem .55rem;border-radius:20px;font-weight:600}
+.badge.active{background:rgba(74,222,128,.1);color:var(--ok);border:1px solid rgba(74,222,128,.2)}
+.badge.inactive{background:rgba(248,113,113,.1);color:var(--err);border:1px solid rgba(248,113,113,.2)}
+.badge.admin{background:rgba(123,47,255,.15);color:#c084fc;border:1px solid rgba(123,47,255,.3)}
+.actions{display:flex;gap:.4rem}
+.btn-sm{padding:.3rem .7rem;border-radius:5px;font-size:.76rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-activate{background:rgba(74,222,128,.1);color:var(--ok);border:1px solid rgba(74,222,128,.2)}.btn-activate:hover{background:rgba(74,222,128,.2)}
+.btn-deact{background:rgba(251,191,36,.1);color:var(--warn);border:1px solid rgba(251,191,36,.2)}.btn-deact:hover{background:rgba(251,191,36,.2)}
+.btn-del{background:rgba(248,113,113,.1);color:var(--err);border:1px solid rgba(248,113,113,.2)}.btn-del:hover{background:rgba(248,113,113,.2)}
+.empty{padding:3rem;text-align:center;color:var(--mu);font-size:.9rem}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}
+.modal-bg.open{display:flex}
+.modal{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:2rem;max-width:420px;width:90%;text-align:center}
+.modal h3{font-size:1.1rem;font-weight:700;margin-bottom:.6rem}
+.modal p{color:var(--mu);font-size:.88rem;margin-bottom:1.5rem}
+.modal-btns{display:flex;gap:.8rem;justify-content:center}
+.btn-confirm{padding:.65rem 1.5rem;border-radius:7px;font-weight:700;cursor:pointer;border:none;background:var(--err);color:#fff}
+.btn-cancel{padding:.65rem 1.5rem;border-radius:7px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--tx)}
+/* Notification */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:.8rem 1.2rem;font-size:.86rem;display:none;align-items:center;gap:.6rem;z-index:100;box-shadow:0 4px 24px rgba(0,0,0,.4)}
+.toast.show{display:flex}
+.toast.ok{border-color:rgba(74,222,128,.3);color:var(--ok)}
+.toast.err{border-color:rgba(248,113,113,.3);color:var(--err)}
+</style>
+</head>
+<body>
+<nav>
+  <div style="display:flex;align-items:center">
+    <a class="logo" href="/"><b>B2B</b> BRIDGE</a>
+    <span class="admin-badge">ADMIN</span>
+  </div>
+  <div class="nav-right">
+    <span id="admin-name">Superadmin</span>
+    <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+  </div>
+</nav>
+
+<main id="main" style="display:none">
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="n" id="st-total">0</div><div class="l">Total Users</div></div>
+    <div class="stat-card"><div class="n" id="st-active">0</div><div class="l">Active Users</div></div>
+    <div class="stat-card"><div class="n" id="st-pending">0</div><div class="l">Pending Activation</div></div>
+    <div class="stat-card"><div class="n" id="st-today">0</div><div class="l">Registered Today</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('users',this)">Users</div>
+    <div class="tab" onclick="switchTab('activity',this)">Recent Activity</div>
+  </div>
+
+  <!-- Users Tab -->
+  <div class="tab-panel active" id="tab-users">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Registered Users</h2>
+        <input class="search" type="text" id="search" placeholder="Search by name or email…" oninput="filterUsers(this.value)">
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>E-mail</th><th>Company</th>
+            <th>Registered</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="user-tbody"></tbody>
+      </table>
+      <div class="empty" id="empty-msg" style="display:none">No users found.</div>
+    </div>
+  </div>
+
+  <!-- Activity Tab -->
+  <div class="tab-panel" id="tab-activity">
+    <div class="panel">
+      <div class="panel-head"><h2>Recent Registrations</h2></div>
+      <table>
+        <thead><tr><th>Name</th><th>E-mail</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="act-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-bg" id="del-modal">
+  <div class="modal">
+    <h3>Delete User</h3>
+    <p id="del-msg">Are you sure you want to permanently delete this user?</p>
+    <div class="modal-btns">
+      <button class="btn-confirm" id="del-confirm">Delete</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/auth.js"></script>
+<script>
+// Auth guard
+if (!AUTH.isAdmin()) { window.location.href = '/login.html'; }
+document.getElementById('main').style.display = 'block';
+
+// URL'i .syl olarak göster
+history.replaceState(null, '', '/admin.syl');
+
+let allUsers = [];
+let deleteTargetId = null;
+
+function loadUsers() {
+  allUsers = AUTH.adminGetUsers();
+  renderUsers(allUsers);
+  updateStats(allUsers);
+  renderActivity(allUsers);
+}
+
+function updateStats(users) {
+  const today = new Date().toDateString();
+  document.getElementById('st-total').textContent   = users.length;
+  document.getElementById('st-active').textContent  = users.filter(u => u.aktif).length;
+  document.getElementById('st-pending').textContent = users.filter(u => !u.aktif).length;
+  document.getElementById('st-today').textContent   = users.filter(u => u.tarih && new Date(u.tarih).toDateString() === today).length;
+}
+
+function renderUsers(users) {
+  const tbody = document.getElementById('user-tbody');
+  const empty = document.getElementById('empty-msg');
+  if (!users.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = users.map(u => {
+    const name = (u.ad + ' ' + u.soyad).trim() || '—';
+    const date = u.tarih ? new Date(u.tarih).toLocaleDateString('en-GB') : '—';
+    const statusBadge = u.aktif
+      ? '<span class="badge active">Active</span>'
+      : '<span class="badge inactive">Pending</span>';
+    const adminBadge = u.admin ? '<span class="badge admin" style="margin-left:.3rem">Admin</span>' : '';
+    const activBtn = u.aktif
+      ? '<button class="btn-sm btn-deact" onclick="toggleUser(\''+u.id+'\',false)">Deactivate</button>'
+      : '<button class="btn-sm btn-activate" onclick="toggleUser(\''+u.id+'\',true)">Activate</button>';
+    return '<tr><td>'+name+'</td><td style="color:var(--mu)">'+u.email+'</td><td style="color:var(--mu)">'+(u.sirket||'—')+'</td><td style="color:var(--mu)">'+date+'</td><td>'+statusBadge+adminBadge+'</td><td><div class="actions">'+activBtn+'<button class="btn-sm btn-del" onclick="confirmDelete(\''+u.id+'\',\''+name+'\')">Delete</button></div></td></tr>';
+  }).join('');
+}
+
+function renderActivity(users) {
+  const sorted = [...users].sort((a,b) => new Date(b.tarih) - new Date(a.tarih)).slice(0,20);
+  document.getElementById('act-tbody').innerHTML = sorted.map(u => {
+    const name = (u.ad + ' ' + u.soyad).trim() || '—';
+    const date = u.tarih ? new Date(u.tarih).toLocaleString('en-GB') : '—';
+    const badge = u.aktif ? '<span class="badge active">Active</span>' : '<span class="badge inactive">Pending</span>';
+    return '<tr><td>'+name+'</td><td style="color:var(--mu)">'+u.email+'</td><td style="color:var(--mu)">'+date+'</td><td>'+badge+'</td></tr>';
+  }).join('');
+}
+
+function filterUsers(q) {
+  const filtered = allUsers.filter(u => {
+    const s = (u.ad+' '+u.soyad+' '+u.email+' '+(u.sirket||'')).toLowerCase();
+    return s.includes(q.toLowerCase());
+  });
+  renderUsers(filtered);
+}
+
+function toggleUser(id, aktif) {
+  AUTH.adminToggleUser(id, aktif);
+  toast(aktif ? 'User activated.' : 'User deactivated.', 'ok');
+  loadUsers();
+}
+
+function confirmDelete(id, name) {
+  deleteTargetId = id;
+  document.getElementById('del-msg').textContent = 'Delete "'+name+'"? This cannot be undone.';
+  document.getElementById('del-modal').classList.add('open');
+  document.getElementById('del-confirm').onclick = () => {
+    AUTH.adminDeleteUser(deleteTargetId);
+    closeModal(); toast('User deleted.', 'ok'); loadUsers();
+  };
+}
+
+function closeModal() {
+  document.getElementById('del-modal').classList.remove('open');
+  deleteTargetId = null;
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show '+type;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+function doLogout() { AUTH.logout(); window.location.href = '/'; }
+
+loadUsers();
+</script>
+</body>
+</html>
