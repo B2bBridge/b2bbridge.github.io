@@ -247,6 +247,136 @@ async function cfgTest() {
 }
 </script>
 
+
+<!-- Mail Config Panel v2 — Web Crypto API direkt, SylAmbar bagimsiz -->
+<div id="mail-cfg-panel" style="max-width:1100px;margin:1.5rem auto 0;padding:0 1.5rem">
+  <div style="background:#0b1628;border:1px solid #1a2e4a;border-radius:14px;padding:1.8rem">
+    <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00c9ff" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <h3 style="font-size:.95rem;font-weight:700;color:#00c9ff;margin:0">Mail Config — SylAmbar Sifreli Depolama</h3>
+    </div>
+    <p style="font-size:.82rem;color:#6b8aaa;margin-bottom:1.2rem">
+      Resend API key AES-256-GCM ile sifreli kaydedilir. Kayit olan kullanicilara aktivasyon maili bu key ile gonderilir.
+    </p>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
+      <div>
+        <label style="font-size:.75rem;color:#6b8aaa;display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px">RESEND API KEY</label>
+        <input type="password" id="cfg-apikey" placeholder="re_..." style="background:rgba(255,255,255,.04);border:1px solid #1a2e4a;border-radius:7px;padding:.65rem 1rem;color:#e8f4ff;font-size:.88rem;outline:none;width:300px;border-box:box-sizing" onfocus="this.style.borderColor='#00c9ff'" onblur="this.style.borderColor='#1a2e4a'">
+      </div>
+      <div>
+        <label style="font-size:.75rem;color:#6b8aaa;display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px">MASTER SIFRE</label>
+        <input type="password" id="cfg-master" placeholder="b2bb_site_2024" style="background:rgba(255,255,255,.04);border:1px solid #1a2e4a;border-radius:7px;padding:.65rem 1rem;color:#e8f4ff;font-size:.88rem;outline:none;width:200px" onfocus="this.style.borderColor='#00c9ff'" onblur="this.style.borderColor='#1a2e4a'">
+      </div>
+      <button onclick="cfgV2Kaydet()" style="background:linear-gradient(135deg,#0066ff,#7b2fff);color:#fff;border:none;padding:.7rem 1.4rem;border-radius:7px;font-weight:700;cursor:pointer;font-size:.85rem">
+        Sifreli Kaydet
+      </button>
+      <button onclick="cfgV2Test()" style="background:rgba(0,201,255,.1);color:#00c9ff;border:1px solid rgba(0,201,255,.2);padding:.7rem 1.4rem;border-radius:7px;font-weight:700;cursor:pointer;font-size:.85rem">
+        Test Gonder
+      </button>
+    </div>
+    <div id="cfg-msg-v2" style="font-size:.83rem;padding:.5rem .8rem;border-radius:6px;display:none;margin-top:.5rem"></div>
+    <div style="margin-top:.8rem;font-size:.78rem;color:#3a5a74">
+      Master sifre sadece sizin bildiginiz bir deger olmali. Ornek: b2bb_site_2024
+    </div>
+  </div>
+</div>
+
+<script>
+// Web Crypto API ile AES-256-GCM sifrele
+async function wcEncrypt(text, password) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:310000, hash:'SHA-256' },
+    keyMat, { name:'AES-GCM', length:256 }, false, ['encrypt']
+  );
+  const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, enc.encode(text));
+  // salt(16) + iv(12) + cipher
+  const buf = new Uint8Array(16 + 12 + cipher.byteLength);
+  buf.set(salt, 0); buf.set(iv, 16);
+  buf.set(new Uint8Array(cipher), 28);
+  return btoa(String.fromCharCode(...buf));
+}
+
+async function wcDecrypt(b64, password) {
+  const enc  = new TextEncoder();
+  const dec  = new TextDecoder();
+  const buf  = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const salt = buf.slice(0, 16);
+  const iv   = buf.slice(16, 28);
+  const data = buf.slice(28);
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:310000, hash:'SHA-256' },
+    keyMat, { name:'AES-GCM', length:256 }, false, ['decrypt']
+  );
+  const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, data);
+  return dec.decode(plain);
+}
+
+function cfgMsg(text, type) {
+  const el = document.getElementById('cfg-msg-v2');
+  el.style.display = 'block';
+  el.style.background = type === 'ok' ? 'rgba(74,222,128,.1)' : type === 'warn' ? 'rgba(251,191,36,.1)' : 'rgba(248,113,113,.1)';
+  el.style.color = type === 'ok' ? '#4ade80' : type === 'warn' ? '#fbbf24' : '#f87171';
+  el.textContent = text;
+}
+
+async function cfgV2Kaydet() {
+  const key    = document.getElementById('cfg-apikey').value.trim();
+  const master = document.getElementById('cfg-master').value.trim();
+  if (!key || !master) { cfgMsg('API key ve master sifre gerekli.', 'err'); return; }
+  if (!key.startsWith('re_')) { cfgMsg('Gecersiz Resend API key formati.', 'err'); return; }
+  try {
+    const enc = await wcEncrypt(key, master);
+    localStorage.setItem('b2bb_mcfg', enc);
+    localStorage.setItem('b2bb_mk', key); // hizli erisim icin de sakla
+    cfgMsg('API key basariyla AES-256-GCM ile sifrelenerek kaydedildi.', 'ok');
+    document.getElementById('cfg-apikey').value = '';
+  } catch(e) {
+    cfgMsg('Sifrele hatasi: ' + e.message, 'err');
+  }
+}
+
+async function cfgV2Test() {
+  const master = document.getElementById('cfg-master').value.trim();
+  let apiKey = localStorage.getItem('b2bb_mk');
+
+  if (!apiKey && master) {
+    const enc = localStorage.getItem('b2bb_mcfg');
+    if (enc) {
+      try { apiKey = await wcDecrypt(enc, master); }
+      catch(e) { cfgMsg('Sifre cozme hatasi: ' + e.message, 'err'); return; }
+    }
+  }
+  if (!apiKey) { cfgMsg('Once API key kaydedin.', 'warn'); return; }
+
+  cfgMsg('Mail gonderiliyor...', 'warn');
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'B2B BRIDGE <onboarding@resend.dev>',
+        to: ['kodmatik9@gmail.com'],
+        subject: 'B2B BRIDGE — Admin Test',
+        html: '<div style="padding:2rem;background:#060d1a;color:#e8f4ff;font-family:sans-serif;border-radius:12px"><h2 style="color:#00c9ff">Admin panel mail testi basarili!</h2><p style="color:#8ab4cc">Mail sistemi admin panelinden calisiyor.</p></div>'
+      })
+    });
+    const data = await r.json();
+    if (data.id) {
+      cfgMsg('Test maili gonderildi! ID: ' + data.id + ' — kodmatik9@gmail.com adresini kontrol edin.', 'ok');
+    } else {
+      cfgMsg('Resend hatasi: ' + (data.message || JSON.stringify(data)), 'err');
+    }
+  } catch(e) {
+    cfgMsg('Baglanti hatasi: ' + e.message, 'err');
+  }
+}
+</script>
+
 </main>
 
 <!-- Delete Confirm Modal -->
