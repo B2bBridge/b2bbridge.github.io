@@ -215,10 +215,10 @@ const AUTH = (() => {
   function sylUrl() {
     const map = {
       '/login/':    '/login.syl',
-      '/register/':    '/register.syl',
-      '/profile/':     '/profile.syl',
-      '/activate/':    '/activate.syl',
-      '/admin/':       '/admin.syl'
+      '/register/': '/register.syl',
+      '/profile/':  '/profile.syl',
+      '/activate/':     '/activate.syl',
+      '/admin/':    '/admin.syl'
     };
     const path = window.location.pathname;
     if (map[path]) history.replaceState(null, '', map[path] + window.location.search);
@@ -238,3 +238,5 @@ const AUTH = (() => {
     adminGetUsers, adminToggleUser, adminDeleteUser
   };
 })();
+
+// cache-bust: 1797625209
