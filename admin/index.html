@@ -137,7 +137,10 @@ tr:hover td{background:rgba(0,201,255,.02)}
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<script src="/auth.js"></script>
+<!-- SYL Ecosystem -->
+  <script src="https://cdn.jsdelivr.net/gh/mustafa-soylu-full-stack-developer/sylsir@main/src/browser/sylsir.browser.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/mustafa-soylu-full-stack-developer/sylambar@main/src/browser/sylambar.browser.js"></script>
+  <script src="/auth.js"></script>
 <script>
 // Auth guard
 if (!AUTH.isAdmin()) { window.location.href = '/login/'; }
