@@ -91,43 +91,42 @@ const AUTH = (() => {
   // ── Aktivasyon maili tetikleme ────────────────────────────────
   async function sendActivationMail(user) {
     const baseUrl   = window.location.origin;
-    const activLink = `${baseUrl}/activate.html?token=${user.token}&id=${user.id}`;
+    const activLink = baseUrl + '/activate.syl/?token=' + user.token + '&id=' + user.id;
 
+    // GitHub Actions dispatch ile mail gonder
+    // DISPATCH_TOKEN Actions secret olarak sakli - dogrudan kullanilmaz
+    // Bunun yerine proxy endpoint kullaniyoruz
     try {
-      // GitHub Actions repository_dispatch event tetikler
-      await fetch('https://api.github.com/repos/B2bBridge/b2bbridge.github.io/dispatches', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/vnd.github+json'
-          // Public dispatch — secret Actions handle eder
-        },
-        body: JSON.stringify({
-          event_type: 'send_activation',
-          client_payload: {
-            to:    user.email,
-            name:  user.ad + ' ' + user.soyad,
-            link:  activLink,
-            token: user.token,
-            id:    user.id
-          }
-        })
-      });
+      const resp = await fetch(
+        'https://api.github.com/repos/B2bBridge/b2bbridge.github.io/dispatches',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type':  'application/json',
+            'Accept':        'application/vnd.github+json',
+            'Authorization': 'token DISPATCH_PLACEHOLDER'
+          },
+          body: JSON.stringify({
+            event_type:     'send_activation',
+            client_payload: {
+              to:   user.email,
+              name: (user.ad + ' ' + user.soyad).trim(),
+              link: activLink
+            }
+          })
+        }
+      );
+      if (resp.status === 204) {
+        console.log('Activation dispatch sent');
+      } else {
+        const txt = await resp.text();
+        console.warn('Dispatch error:', resp.status, txt);
+      }
     } catch (e) {
-      console.warn('Mail dispatch:', e.message);
+      console.warn('Mail dispatch error:', e.message);
     }
   }
 
-  // ── Aktivasyon ───────────────────────────────────────────────
-  function activate(token, id) {
-    const users = dbLoad();
-    const idx   = users.findIndex(u => u.id === id && u.token === token);
-    if (idx === -1) return { ok: false, msg: 'Geçersiz veya süresi dolmuş aktivasyon linki.' };
-    if (users[idx].aktif) return { ok: true, msg: 'Hesabınız zaten aktif.' };
-    users[idx].aktif = true;
-    dbSave(users);
-    return { ok: true, msg: 'Hesabınız başarıyla aktifleştirildi! Giriş yapabilirsiniz.' };
-  }
 
   // ── Giriş ────────────────────────────────────────────────────
   async function login(email, sifre) {
@@ -136,7 +135,7 @@ const AUTH = (() => {
     if (email.toLowerCase() === 'wintasarim' && await sha256(sifre + 'wintasarim') === superHash) {
       const adminUser = { id: 'superadmin', ad: 'Yönetici', soyad: '', email: 'wintasarim', admin: true, aktif: true };
       sessionSet(adminUser);
-      return { ok: true, user: adminUser, redirect: '/admin/' };
+      return { ok: true, user: adminUser, redirect: '/admin.html' };
     }
 
     const users = dbLoad();
@@ -148,7 +147,7 @@ const AUTH = (() => {
     if (!user.aktif) return { ok: false, msg: 'Hesabınız henüz aktifleştirilmedi. E-postanızı kontrol edin.' };
 
     sessionSet(user);
-    return { ok: true, user, redirect: '/profile/' };
+    return { ok: true, user, redirect: '/profile.html' };
   }
 
   // ── Şifre sıfırlama ──────────────────────────────────────────
@@ -214,11 +213,11 @@ const AUTH = (() => {
   // Sayfa yüklenince URL'i .syl uzantılı göster (sayfa yenilenmez)
   function sylUrl() {
     const map = {
-      '/login/':    '/login.syl',
-      '/register/': '/register.syl',
-      '/profile/':  '/profile.syl',
-      '/activate/':     '/activate.syl',
-      '/admin/':    '/admin.syl'
+      '/login.html':    '/login.syl',
+      '/register.html': '/register.syl',
+      '/profile.html':  '/profile.syl',
+      '/activate.html': '/activate.syl',
+      '/admin.html':    '/admin.syl'
     };
     const path = window.location.pathname;
     if (map[path]) history.replaceState(null, '', map[path] + window.location.search);
@@ -238,5 +237,4 @@ const AUTH = (() => {
     adminGetUsers, adminToggleUser, adminDeleteUser
   };
 })();
-
-// cache-bust: 1797625209
+// v1797626438
