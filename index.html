@@ -3,206 +3,424 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="B2B BRIDGE — Connecting enterprise buyers with verified manufacturers through automated RFQ, quoting, and digital procurement portals. Open-source, serverless B2B procurement infrastructure.">
-<meta name="keywords" content="B2B procurement, RFQ automation, supply chain, enterprise buying, manufacturer directory, digital procurement, B2B portal, ERP integration, procurement software, open source">
+<meta name="description" content="B2B BRIDGE — Open-source digital procurement infrastructure connecting enterprise buyers with verified manufacturers through automated RFQ, quoting, and procurement portals.">
+<meta name="keywords" content="B2B procurement, RFQ automation, supply chain software, digital procurement portal, enterprise buying platform, manufacturer directory, ERP integration, open source procurement">
 <meta name="author" content="B2B BRIDGE">
 <meta property="og:title" content="B2B BRIDGE — Digital Procurement Infrastructure">
-<meta property="og:description" content="Open-source B2B procurement portal connecting enterprise buyers with verified manufacturers.">
+<meta property="og:description" content="Connecting enterprise buyers with verified manufacturers through automated RFQ and digital procurement.">
 <meta property="og:url" content="https://b2bbridge.github.io">
-<meta property="og:type" content="website">
 <title>B2B BRIDGE — Digital Procurement Infrastructure</title>
 <style>
-  :root {
-    --primary: #1a3c5e;
-    --accent: #0d7ec4;
-    --light: #f0f6fc;
-    --text: #1c2a38;
-    --muted: #5a7a94;
-    --border: #d0dde8;
-    --success: #1a8a4a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: #fff; line-height: 1.6; }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060d1a;--surface:#0b1628;--border:#1a2e4a;
+  --accent:#00c9ff;--accent2:#0066ff;--accent3:#7b2fff;
+  --text:#e8f4ff;--muted:#6b8aaa;--card:#0d1f35;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
 
-  /* NAV */
-  nav { background: var(--primary); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
-  .nav-logo { color: #fff; font-size: 1.3rem; font-weight: 700; text-decoration: none; letter-spacing: .5px; }
-  .nav-logo span { color: #5bc4f5; }
-  .nav-links { display: flex; gap: 1.5rem; }
-  .nav-links a { color: #cce4f5; text-decoration: none; font-size: .9rem; transition: color .2s; }
-  .nav-links a:hover { color: #fff; }
+/* ── CANVAS HERO ── */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-content{position:relative;z-index:2;text-align:center;padding:2rem;max-width:780px}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,201,255,.1);border:1px solid rgba(0,201,255,.3);border-radius:24px;padding:.35rem 1.1rem;font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:2rem}
+.hero-badge svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;line-height:1.1;margin-bottom:1.2rem;letter-spacing:-1px}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:560px;margin:0 auto 2.5rem}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn{padding:.8rem 2rem;border-radius:8px;font-weight:700;font-size:.95rem;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5}
+.btn-glow{background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff;box-shadow:0 0 24px rgba(0,102,255,.4)}
+.btn-glow:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(0,102,255,.6)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:var(--accent)}
 
-  /* HERO */
-  .hero { background: linear-gradient(135deg, var(--primary) 0%, #0d4a7a 100%); color: #fff; padding: 5rem 2rem 4rem; text-align: center; }
-  .hero-badge { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 20px; padding: .3rem 1rem; font-size: .8rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 1.5rem; }
-  .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; margin-bottom: 1rem; }
-  .hero h1 span { color: #5bc4f5; }
-  .hero p { font-size: 1.15rem; color: #b8d9f0; max-width: 640px; margin: 0 auto 2.5rem; }
-  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-  .btn { padding: .75rem 1.8rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: .95rem; transition: all .2s; }
-  .btn-primary { background: #0d7ec4; color: #fff; }
-  .btn-primary:hover { background: #0a6aaa; }
-  .btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.5); }
-  .btn-outline:hover { background: rgba(255,255,255,.1); }
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(6,13,26,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{font-size:1.1rem;font-weight:800;color:var(--text);text-decoration:none;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:1.8rem}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
 
-  /* STATS */
-  .stats { background: var(--light); padding: 3rem 2rem; }
-  .stats-grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; }
-  .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; text-align: center; }
-  .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
-  .stat-label { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+/* ── STATS ── */
+.stats-bar{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2.5rem 2rem}
+.stats-inner{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.5rem}
+.stat{text-align:center}
+.stat-n{font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:.8rem;color:var(--muted);margin-top:.3rem;text-transform:uppercase;letter-spacing:.8px}
 
-  /* SECTION */
-  section { padding: 4rem 2rem; }
-  .section-inner { max-width: 1000px; margin: 0 auto; }
-  h2 { font-size: 1.8rem; color: var(--primary); margin-bottom: .5rem; }
-  .section-sub { color: var(--muted); margin-bottom: 2.5rem; }
+/* ── SECTIONS ── */
+section{padding:5rem 2rem}
+.sec-inner{max-width:1040px;margin:0 auto}
+.sec-tag{font-size:.75rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:.8rem}
+h2{font-size:2rem;font-weight:800;margin-bottom:.6rem}
+.sec-sub{color:var(--muted);max-width:520px;margin-bottom:3rem;font-size:.95rem}
 
-  /* CARDS */
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-  .card { border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem; transition: box-shadow .2s; }
-  .card:hover { box-shadow: 0 4px 20px rgba(13,78,122,.12); }
-  .card-icon { font-size: 2rem; margin-bottom: 1rem; }
-  .card h3 { font-size: 1.1rem; color: var(--primary); margin-bottom: .5rem; }
-  .card p { font-size: .9rem; color: var(--muted); }
+/* ── FEATURE CARDS ── */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:border-color .2s,transform .2s}
+.feat-card:hover{border-color:var(--accent2);transform:translateY(-4px)}
+.feat-icon{width:48px;height:48px;background:linear-gradient(135deg,rgba(0,102,255,.15),rgba(123,47,255,.15));border:1px solid rgba(0,102,255,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem}
+.feat-icon svg{width:24px;height:24px;fill:none;stroke:var(--accent2);stroke-width:1.8}
+.feat-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.feat-card p{font-size:.88rem;color:var(--muted)}
 
-  /* REPOS */
-  .repo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-  .repo-card { border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem; background: var(--light); }
-  .repo-card h3 { color: var(--accent); font-size: 1rem; margin-bottom: .5rem; }
-  .repo-card h3 a { color: inherit; text-decoration: none; }
-  .repo-card h3 a:hover { text-decoration: underline; }
-  .repo-card p { font-size: .88rem; color: var(--muted); margin-bottom: 1rem; }
-  .repo-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .tag { background: #ddeef9; color: var(--accent); font-size: .75rem; padding: .2rem .6rem; border-radius: 20px; }
+/* ── REPO CARDS ── */
+.repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.repo-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.8rem;position:relative;overflow:hidden}
+.repo-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent3))}
+.repo-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.repo-card h3 a{color:var(--accent);text-decoration:none}
+.repo-card h3 a:hover{text-decoration:underline}
+.repo-card p{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tag{background:rgba(0,102,255,.12);color:var(--accent2);font-size:.72rem;padding:.2rem .6rem;border-radius:20px;border:1px solid rgba(0,102,255,.2)}
 
-  /* FOOTER */
-  footer { background: var(--primary); color: #8ab4cc; padding: 2.5rem 2rem; text-align: center; font-size: .88rem; }
-  footer a { color: #5bc4f5; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+/* ── SYL SECTION ── */
+.syl-section{background:linear-gradient(135deg,rgba(123,47,255,.08),rgba(0,102,255,.08));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.syl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.syl-card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1.2rem;transition:border-color .2s}
+.syl-card:hover{border-color:var(--accent3)}
+.syl-card-name{font-size:.9rem;font-weight:700;color:var(--accent3);margin-bottom:.3rem}
+.syl-card-name a{color:inherit;text-decoration:none}
+.syl-card-name a:hover{text-decoration:underline}
+.syl-card p{font-size:.8rem;color:var(--muted)}
+
+/* ── CONTACT ── */
+.contact-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:3rem;text-align:center;max-width:560px;margin:0 auto}
+.contact-box h3{font-size:1.4rem;font-weight:800;margin-bottom:.8rem}
+.contact-box p{color:var(--muted);margin-bottom:1.8rem;font-size:.92rem}
+
+/* ── FOOTER ── */
+footer{background:var(--surface);border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:.82rem;color:var(--muted)}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .6s}
+.reveal.visible{opacity:1;transform:none}
 </style>
 </head>
 <body>
 
 <nav>
-  <a class="nav-logo" href="/"><span>B2B</span> BRIDGE</a>
+  <a class="logo" href="/"><span>B2B</span> BRIDGE</a>
   <div class="nav-links">
     <a href="#features">Features</a>
-    <a href="#repositories">Repositories</a>
-    <a href="https://github.com/B2bBridge" target="_blank">GitHub</a>
+    <a href="#repos">Repositories</a>
+    <a href="#syl">SYL Ecosystem</a>
+    <a href="#contact">Contact</a>
   </div>
 </nav>
 
-<div class="hero">
-  <div class="hero-badge">Open Source · Serverless · Enterprise Ready</div>
-  <h1>Digital Procurement<br><span>Infrastructure for B2B</span></h1>
-  <p>Connecting enterprise buyers with verified manufacturers through automated RFQ, quoting, and digital procurement portals. Zero server infrastructure. 100% open source.</p>
-  <div class="hero-btns">
-    <a class="btn btn-primary" href="https://github.com/B2bBridge/b2b-procurement-portal" target="_blank">View Portal →</a>
-    <a class="btn btn-outline" href="https://github.com/B2bBridge" target="_blank">GitHub Organization</a>
+<!-- HERO -->
+<div id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      Open Source · Serverless · Enterprise Ready
+    </div>
+    <h1>Digital Procurement<br><span>Infrastructure for B2B</span></h1>
+    <p class="hero-sub">Connecting enterprise buyers with verified manufacturers through automated RFQ, quoting, and digital procurement portals — zero server infrastructure required.</p>
+    <div class="hero-btns">
+      <a class="btn btn-glow" href="https://github.com/B2bBridge/b2b-procurement-portal" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+        View Portal
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/B2bBridge" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+    </div>
   </div>
 </div>
 
-<div class="stats">
-  <div class="stats-grid">
-    <div class="stat-card"><div class="stat-num">$36T</div><div class="stat-label">Global B2B e-commerce by 2026</div></div>
-    <div class="stat-card"><div class="stat-num">73%</div><div class="stat-label">RFQ processing time saved</div></div>
-    <div class="stat-card"><div class="stat-num">4.2x</div><div class="stat-label">Average procurement ROI</div></div>
-    <div class="stat-card"><div class="stat-num">150+</div><div class="stat-label">Currencies supported</div></div>
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat reveal"><div class="stat-n">$36T</div><div class="stat-l">B2B e-commerce by 2026</div></div>
+    <div class="stat reveal"><div class="stat-n">73%</div><div class="stat-l">RFQ time reduction</div></div>
+    <div class="stat reveal"><div class="stat-n">4.2×</div><div class="stat-l">Procurement ROI</div></div>
+    <div class="stat reveal"><div class="stat-n">150+</div><div class="stat-l">Currencies supported</div></div>
+    <div class="stat reveal"><div class="stat-n">100%</div><div class="stat-l">Open source · MIT</div></div>
   </div>
 </div>
 
+<!-- FEATURES -->
 <section id="features">
-  <div class="section-inner">
-    <h2>What B2B BRIDGE Does</h2>
-    <p class="section-sub">End-to-end digital procurement without the enterprise price tag.</p>
-    <div class="cards">
-      <div class="card">
-        <div class="card-icon">📝</div>
+  <div class="sec-inner">
+    <div class="sec-tag reveal">Core Capabilities</div>
+    <h2 class="reveal">What B2B BRIDGE Does</h2>
+    <p class="sec-sub reveal">End-to-end digital procurement without the enterprise price tag.</p>
+    <div class="feat-grid">
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
         <h3>Automated RFQ Engine</h3>
-        <p>Generate, route, and track Request-for-Quote documents automatically. Cut manual procurement work by 80%.</p>
+        <p>Generate, route, and track Request-for-Quote documents automatically. Reduce manual procurement work by up to 80%.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">🏭</div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        </div>
         <h3>Vendor Registry</h3>
-        <p>Verified manufacturer database with capability matching, certification tracking, and performance scoring.</p>
+        <p>Verified manufacturer database with capability matching, certification tracking, and performance scoring algorithms.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">📊</div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
         <h3>Bid Comparator</h3>
-        <p>Side-by-side supplier bid analysis with weighted scoring, TCO calculation, and recommendation engine.</p>
+        <p>Side-by-side supplier bid analysis with weighted scoring, TCO calculation, and AI-powered recommendation engine.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">🔗</div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
         <h3>ERP Integration API</h3>
-        <p>RESTful + webhook connectors for SAP, Oracle, and custom ERP systems. Plug in without replacing your stack.</p>
+        <p>RESTful and webhook connectors for SAP, Oracle, and custom ERP systems. Plug in without replacing your stack.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">🔒</div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
         <h3>End-to-End Encryption</h3>
-        <p>All procurement data encrypted with RSA-4096 + AES-256-GCM via SylSir. No plaintext documents ever.</p>
+        <p>All procurement data encrypted with RSA-4096 + AES-256-GCM via SylSir. Zero plaintext documents ever transmitted.</p>
       </div>
-      <div class="card">
-        <div class="card-icon">🌐</div>
+
+      <div class="feat-card reveal">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M1 6l11 7L23 6"/><path d="M1 6v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V6"/></svg>
+        </div>
         <h3>Offline-First Design</h3>
-        <p>Works without internet after first load. Perfect for factory floors, warehouses, and remote sites.</p>
+        <p>Works without internet after first load. Perfect for factory floors, warehouses, and remote industrial sites.</p>
       </div>
+
     </div>
   </div>
 </section>
 
-<section id="repositories" style="background: var(--light);">
-  <div class="section-inner">
-    <h2>Our Repositories</h2>
-    <p class="section-sub">All projects are open source under the MIT License.</p>
-    <div class="repo-cards">
-      <div class="repo-card">
-        <h3><a href="https://github.com/B2bBridge/B2bBridge" target="_blank">📦 B2bBridge</a></h3>
-        <p>Core project hub. Documentation, architecture overview, roadmap, and contribution guidelines for the entire B2B BRIDGE ecosystem.</p>
-        <div class="repo-tags">
-          <span class="tag">documentation</span>
-          <span class="tag">procurement</span>
-          <span class="tag">b2b</span>
-          <span class="tag">open-source</span>
-        </div>
+<!-- REPOSITORIES -->
+<section id="repos" style="background:var(--surface)">
+  <div class="sec-inner">
+    <div class="sec-tag reveal">Open Source</div>
+    <h2 class="reveal">Our Repositories</h2>
+    <p class="sec-sub reveal">All projects are MIT licensed. Fork, adapt, contribute.</p>
+    <div class="repo-grid">
+
+      <div class="repo-card reveal">
+        <h3><a href="https://github.com/B2bBridge/B2bBridge" target="_blank">B2bBridge</a></h3>
+        <p>Core project hub. Architecture overview, documentation, roadmap, and contribution guidelines for the entire B2B BRIDGE ecosystem.</p>
+        <div class="tags"><span class="tag">documentation</span><span class="tag">procurement</span><span class="tag">b2b</span><span class="tag">open-source</span></div>
       </div>
-      <div class="repo-card">
-        <h3><a href="https://github.com/B2bBridge/b2b-procurement-portal" target="_blank">🖥 B2B Procurement Portal</a></h3>
+
+      <div class="repo-card reveal">
+        <h3><a href="https://github.com/B2bBridge/b2b-procurement-portal" target="_blank">b2b-procurement-portal</a></h3>
         <p>Full-featured serverless procurement portal. RFQ automation, bid dashboards, supplier management, and ERP connectors — no backend required.</p>
-        <div class="repo-tags">
-          <span class="tag">rfq</span>
-          <span class="tag">serverless</span>
-          <span class="tag">pwa</span>
-          <span class="tag">offline-first</span>
-        </div>
+        <div class="tags"><span class="tag">rfq</span><span class="tag">serverless</span><span class="tag">pwa</span><span class="tag">offline-first</span></div>
       </div>
-      <div class="repo-card">
-        <h3><a href="https://github.com/B2bBridge/b2bbridge.github.io" target="_blank">🌐 b2bbridge.github.io</a></h3>
-        <p>This website. The public-facing landing page for B2B BRIDGE, showcasing all projects and providing entry points for buyers and suppliers.</p>
-        <div class="repo-tags">
-          <span class="tag">website</span>
-          <span class="tag">github-pages</span>
-          <span class="tag">landing-page</span>
-        </div>
+
+      <div class="repo-card reveal">
+        <h3><a href="https://github.com/B2bBridge/b2bbridge.github.io" target="_blank">b2bbridge.github.io</a></h3>
+        <p>This website. The public-facing landing page showcasing all B2B BRIDGE projects and providing entry points for buyers and suppliers.</p>
+        <div class="tags"><span class="tag">website</span><span class="tag">github-pages</span><span class="tag">landing-page</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SYL ECOSYSTEM -->
+<section id="syl" class="syl-section">
+  <div class="sec-inner">
+    <div class="sec-tag reveal">Technology Foundation</div>
+    <h2 class="reveal">Built on SYL Ecosystem</h2>
+    <p class="sec-sub reveal">B2B BRIDGE is powered by the open-source <a href="https://github.com/mustafa-soylu-full-stack-developer/syl" style="color:var(--accent3)">SYL Programming Language</a> by <a href="https://github.com/mustafa-soylu-full-stack-developer" style="color:var(--accent3)">Mustafa SOYLU</a>. SYL's serverless, browser-native philosophy is what makes our zero-infrastructure approach possible.</p>
+    <div class="syl-grid">
+      <div class="syl-card reveal">
+        <div class="syl-card-name"><a href="https://github.com/mustafa-soylu-full-stack-developer/syl" target="_blank">SYL</a></div>
+        <p>Bilingual scripting language (TR+EN). The core runtime that powers all SYL ecosystem tools.</p>
+      </div>
+      <div class="syl-card reveal">
+        <div class="syl-card-name"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylambar" target="_blank">SylAmbar</a></div>
+        <p>Browser-native shard-based JSON document database. Powers all client-side data storage in the portal.</p>
+      </div>
+      <div class="syl-card reveal">
+        <div class="syl-card-name"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylsir" target="_blank">SylSir</a></div>
+        <p>RSA-4096 + AES-256-GCM hybrid encryption. Secures all procurement documents end-to-end.</p>
+      </div>
+      <div class="syl-card reveal">
+        <div class="syl-card-name"><a href="https://github.com/mustafa-soylu-full-stack-developer/syloz" target="_blank">SylOz</a></div>
+        <p>SHA-256/SHA-512/BLAKE2b cryptographic hashing. Used for document integrity verification.</p>
+      </div>
+      <div class="syl-card reveal">
+        <div class="syl-card-name"><a href="https://github.com/mustafa-soylu-full-stack-developer/sylgor" target="_blank">SylGor</a></div>
+        <p>HTML5 static site generator. Powers the portal's template engine and page rendering.</p>
+      </div>
+      <div class="syl-card reveal">
+        <div class="syl-card-name"><a href="https://github.com/mustafa-soylu-full-stack-developer/syl-cms" target="_blank">SylCMS</a></div>
+        <p>Serverless CMS with admin panel. Manages portal content across 25+ free static hosting providers.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="section-inner" style="text-align:center;">
-    <h2>Built on SYL Ecosystem</h2>
-    <p class="section-sub">B2B BRIDGE is powered by the open-source <a href="https://github.com/mustafa-soylu-full-stack-developer/syl" style="color:var(--accent);">SYL Programming Language</a> by <a href="https://github.com/mustafa-soylu-full-stack-developer" style="color:var(--accent);">Mustafa SOYLU</a>. SYL's serverless, browser-native architecture is what makes our zero-infrastructure approach possible.</p>
-    <br>
-    <a class="btn btn-primary" href="https://github.com/mustafa-soylu-full-stack-developer/syl" target="_blank">Explore SYL Language →</a>
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sec-inner">
+    <div class="sec-tag reveal" style="text-align:center">Get In Touch</div>
+    <div class="contact-box reveal">
+      <h3>Have a question or idea?</h3>
+      <p>Open a GitHub Issue to start a conversation. We respond to all feature requests, bug reports, and integration questions.</p>
+      <a class="btn btn-glow" href="https://github.com/B2bBridge/B2bBridge/issues" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Send a message via GitHub Issues
+      </a>
+    </div>
   </div>
 </section>
 
 <footer>
-  <p><strong style="color:#fff;">B2B BRIDGE</strong> — Open Source Digital Procurement Infrastructure</p>
-  <p style="margin-top:.5rem;"><a href="https://github.com/B2bBridge">GitHub</a> · <a href="https://github.com/B2bBridge/B2bBridge">Documentation</a> · <a href="https://github.com/B2bBridge/b2b-procurement-portal">Portal</a> · MIT License</p>
-  <p style="margin-top:1rem; font-size:.8rem;">Powered by <a href="https://github.com/mustafa-soylu-full-stack-developer/syl">SYL Programming Language</a> · Built with ❤ for the global B2B community</p>
+  <p><strong style="color:var(--text)">B2B BRIDGE</strong> — Open Source Digital Procurement Infrastructure</p>
+  <p style="margin-top:.5rem"><a href="https://github.com/B2bBridge">GitHub</a> · <a href="https://github.com/B2bBridge/B2bBridge">Documentation</a> · <a href="https://github.com/B2bBridge/b2b-procurement-portal">Portal</a> · MIT License</p>
+  <p style="margin-top:.8rem;font-size:.78rem">Powered by <a href="https://github.com/mustafa-soylu-full-stack-developer/syl">SYL Programming Language</a> by Mustafa SOYLU</p>
 </footer>
 
+<script>
+// ── NODE NETWORK CANVAS ANIMATION ──
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let mouse = {x: 0, y: 0};
+let nodes = [];
+const NODE_COUNT = 55;
+
+function resize() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initNodes(); });
+
+document.getElementById('hero').addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - rect.left;
+  mouse.y = e.clientY - rect.top;
+});
+
+function initNodes() {
+  nodes = [];
+  for (let i = 0; i < NODE_COUNT; i++) {
+    nodes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - .5) * .5,
+      vy: (Math.random() - .5) * .5,
+      r: Math.random() * 2.5 + 1,
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+}
+initNodes();
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // gradient bg
+  const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*.7);
+  grad.addColorStop(0, 'rgba(0,102,255,.06)');
+  grad.addColorStop(.5, 'rgba(123,47,255,.03)');
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // mouse node
+  const mx = mouse.x || canvas.width/2;
+  const my = mouse.y || canvas.height/2;
+
+  nodes.forEach(n => {
+    n.x += n.vx;
+    n.y += n.vy;
+    n.pulse += .02;
+    if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+    if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+    // mouse attraction
+    const dx = mx - n.x, dy = my - n.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 180) {
+      n.x += dx * .004;
+      n.y += dy * .004;
+    }
+  });
+
+  // draw connections
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i+1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 130) {
+        const alpha = (1 - d/130) * .35;
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = `rgba(0,150,255,${alpha})`;
+        ctx.lineWidth = .8;
+        ctx.stroke();
+      }
+    }
+    // mouse connections
+    const mdx = mx - nodes[i].x, mdy = my - nodes[i].y;
+    const md = Math.sqrt(mdx*mdx + mdy*mdy);
+    if (md < 180) {
+      const alpha = (1 - md/180) * .6;
+      ctx.beginPath();
+      ctx.moveTo(nodes[i].x, nodes[i].y);
+      ctx.lineTo(mx, my);
+      ctx.strokeStyle = `rgba(0,201,255,${alpha})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  // draw nodes
+  nodes.forEach(n => {
+    const glow = Math.sin(n.pulse) * .3 + .7;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * glow, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(0,180,255,${glow * .8})`;
+    ctx.fill();
+  });
+
+  // mouse dot
+  ctx.beginPath();
+  ctx.arc(mx, my, 4, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,201,255,.9)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(mx, my, 12, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(0,201,255,.2)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold: .15});
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
 </body>
 </html>
