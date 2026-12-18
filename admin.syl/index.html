@@ -120,6 +120,133 @@ tr:hover td{background:rgba(0,201,255,.02)}
       </table>
     </div>
   </div>
+
+<!-- Mail Config Panel (SylAmbar sifreli depolama) -->
+<div id="mail-cfg-panel" style="max-width:1100px;margin:1.5rem auto 0;padding:0 1.5rem">
+  <div style="background:#0b1628;border:1px solid #1a2e4a;border-radius:14px;padding:1.8rem">
+    <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00c9ff" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <h3 style="font-size:.95rem;font-weight:700;color:#00c9ff;margin:0">Mail Config — SylAmbar Sifreli Depolama</h3>
+    </div>
+    <p style="font-size:.82rem;color:#6b8aaa;margin-bottom:1.2rem">
+      Resend API key burada <strong>SylSir + SylAmbar</strong> ile AES-256-GCM sifrelenerek saklanir.
+      Kayit olan kullanicilara aktivasyon maili bu key ile gonderilir.
+    </p>
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
+      <div>
+        <label style="font-size:.75rem;color:#6b8aaa;display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px">RESEND API KEY</label>
+        <input type="password" id="cfg-apikey" placeholder="re_..." style="background:rgba(255,255,255,.04);border:1px solid #1a2e4a;border-radius:7px;padding:.65rem 1rem;color:#e8f4ff;font-size:.88rem;outline:none;width:300px;transition:border-color .2s" onfocus="this.style.borderColor='#00c9ff'" onblur="this.style.borderColor='#1a2e4a'">
+      </div>
+      <div>
+        <label style="font-size:.75rem;color:#6b8aaa;display:block;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px">MASTER SIFRE</label>
+        <input type="password" id="cfg-master" placeholder="Sifrenizi girin" style="background:rgba(255,255,255,.04);border:1px solid #1a2e4a;border-radius:7px;padding:.65rem 1rem;color:#e8f4ff;font-size:.88rem;outline:none;width:200px;transition:border-color .2s" onfocus="this.style.borderColor='#00c9ff'" onblur="this.style.borderColor='#1a2e4a'">
+      </div>
+      <button onclick="cfgKaydet()" style="background:linear-gradient(135deg,#0066ff,#7b2fff);color:#fff;border:none;padding:.7rem 1.4rem;border-radius:7px;font-weight:700;cursor:pointer;font-size:.85rem;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+        Sifreli Kaydet
+      </button>
+      <button onclick="cfgTest()" style="background:rgba(0,201,255,.1);color:#00c9ff;border:1px solid rgba(0,201,255,.2);padding:.7rem 1.4rem;border-radius:7px;font-weight:700;cursor:pointer;font-size:.85rem">
+        Test Gonder
+      </button>
+    </div>
+    <div id="cfg-msg" style="font-size:.83rem;padding:.5rem .8rem;border-radius:6px;display:none"></div>
+    <div style="margin-top:.8rem;font-size:.78rem;color:#3a5a74">
+      * Master sifre sadece sizin bildiginiz bir deger olmali. Ornek: b2bb_site_2024
+      Resend ucretsiz hesapta sadece hesap sahibinin maili ile test yapilabilir.
+      Tum maillere gondermek icin resend.com/domains adresinden domain dogrulamasi gerekir.
+    </div>
+  </div>
+</div>
+
+<script>
+async function cfgKaydet() {
+  const key    = document.getElementById('cfg-apikey').value.trim();
+  const master = document.getElementById('cfg-master').value.trim();
+  const msgEl  = document.getElementById('cfg-msg');
+
+  if (!key || !master) {
+    msgEl.style.display = 'block';
+    msgEl.style.background = 'rgba(248,113,113,.1)';
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'API key ve master sifre gerekli.';
+    return;
+  }
+
+  if (window.SylAmbar && window.SylSirBrowser) {
+    try {
+      await SylAmbar.configKaydet('mail_cfg', key, master);
+      msgEl.style.display = 'block';
+      msgEl.style.background = 'rgba(74,222,128,.1)';
+      msgEl.style.color = '#4ade80';
+      msgEl.textContent = 'Resend API key SylAmbar'a AES-256-GCM ile sifrelenerek kaydedildi.';
+      document.getElementById('cfg-apikey').value = '';
+    } catch (e) {
+      msgEl.style.display = 'block';
+      msgEl.style.background = 'rgba(248,113,113,.1)';
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'Hata: ' + e.message;
+    }
+  } else {
+    msgEl.style.display = 'block';
+    msgEl.style.background = 'rgba(251,191,36,.1)';
+    msgEl.style.color = '#fbbf24';
+    msgEl.textContent = 'SylAmbar veya SylSirBrowser yuklu degil. Sayfayi yenileyin.';
+  }
+}
+
+async function cfgTest() {
+  const master = document.getElementById('cfg-master').value.trim();
+  const msgEl  = document.getElementById('cfg-msg');
+  if (!master) {
+    msgEl.style.display = 'block';
+    msgEl.style.background = 'rgba(248,113,113,.1)';
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'Master sifre girin.';
+    return;
+  }
+  if (!window.SylAmbar) {
+    msgEl.style.display = 'block';
+    msgEl.style.color = '#fbbf24';
+    msgEl.textContent = 'SylAmbar yuklu degil.';
+    return;
+  }
+  try {
+    const key = await SylAmbar.configOku('mail_cfg', master);
+    if (!key) {
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#fbbf24';
+      msgEl.textContent = 'Config bulunamadi veya sifre yanlis.';
+      return;
+    }
+    // Resend test maili gonder
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'B2B BRIDGE <onboarding@resend.dev>',
+        to: ['kodmatik9@gmail.com'],
+        subject: 'B2B BRIDGE — Mail Sistemi Aktif',
+        html: '<div style="font-family:Segoe UI,sans-serif;padding:2rem;background:#060d1a;color:#e8f4ff;border-radius:12px"><h2 style="color:#00c9ff">Mail sistemi calisiyor!</h2><p>SylSir Browser + SylAmbar entegrasyonu basariyla aktif.</p><p style="color:#6b8aaa;font-size:.85rem">API key SylAmbar'da AES-256-GCM ile sifreli saklanmaktadir.</p></div>'
+      })
+    });
+    const r = await resp.json();
+    msgEl.style.display = 'block';
+    if (r.id) {
+      msgEl.style.background = 'rgba(74,222,128,.1)';
+      msgEl.style.color = '#4ade80';
+      msgEl.textContent = 'Test maili gonderildi! ID: ' + r.id;
+    } else {
+      msgEl.style.background = 'rgba(248,113,113,.1)';
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'Resend hatasi: ' + (r.message || JSON.stringify(r));
+    }
+  } catch (e) {
+    msgEl.style.display = 'block';
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'Hata: ' + e.message;
+  }
+}
+</script>
+
 </main>
 
 <!-- Delete Confirm Modal -->
