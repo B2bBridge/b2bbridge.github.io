@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Create Account — B2B BRIDGE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060d1a;--surf:#0b1628;--border:#1a2e4a;--a1:#00c9ff;--a2:#0066ff;--a3:#7b2fff;--tx:#e8f4ff;--mu:#6b8aaa;--err:#f87171;--ok:#4ade80}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column}
+nav{background:rgba(6,13,26,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-weight:800;font-size:1.05rem;color:var(--tx);text-decoration:none}.logo b{color:var(--a1)}
+.nav-links a{color:var(--mu);text-decoration:none;margin-left:1.5rem;font-size:.86rem;transition:color .2s}.nav-links a:hover{color:var(--tx)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:100%;max-width:520px}
+.card-title{font-size:1.5rem;font-weight:800;margin-bottom:.4rem}
+.card-sub{color:var(--mu);font-size:.88rem;margin-bottom:2rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.8rem;color:var(--mu);margin-bottom:.35rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.field input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;color:var(--tx);font-size:.92rem;transition:border-color .2s;outline:none}
+.field input:focus{border-color:var(--a1)}
+.field input::placeholder{color:#3a5a74}
+.field .opt{font-size:.72rem;color:#3a5a74;margin-left:.3rem}
+.strength{height:3px;border-radius:2px;margin-top:.4rem;transition:all .3s;background:var(--border)}
+.strength.w{background:#f87171;width:33%}.strength.m{background:#fbbf24;width:66%}.strength.s{background:#4ade80;width:100%}
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0}
+.section-label{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--a1);font-weight:700;margin-bottom:.9rem}
+.btn{width:100%;padding:.85rem;border-radius:8px;font-weight:700;font-size:.97rem;cursor:pointer;border:none;background:linear-gradient(135deg,var(--a2),var(--a3));color:#fff;transition:opacity .2s,transform .2s;margin-top:.5rem}
+.btn:hover{opacity:.9;transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{padding:.75rem 1rem;border-radius:8px;font-size:.88rem;margin-top:1rem;display:none}
+.msg.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--err)}
+.msg.ok{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--ok)}
+.login-link{text-align:center;margin-top:1.2rem;font-size:.86rem;color:var(--mu)}.login-link a{color:var(--a1);text-decoration:none}
+.spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/"><b>B2B</b> BRIDGE</a>
+  <div class="nav-links"><a href="/login.html">Sign In</a><a href="/">Home</a></div>
+</nav>
+<main>
+  <div class="card">
+    <div class="card-title">Create Account</div>
+    <div class="card-sub">Join B2B BRIDGE — open-source procurement platform</div>
+
+    <div class="section-label">Personal Information</div>
+    <div class="row">
+      <div class="field"><label>First Name *</label><input type="text" id="ad" placeholder="John" autocomplete="given-name"></div>
+      <div class="field"><label>Last Name *</label><input type="text" id="soyad" placeholder="Smith" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label>E-mail Address *</label><input type="email" id="email" placeholder="john@company.com" autocomplete="email"></div>
+    <div class="row">
+      <div class="field">
+        <label>Password *</label>
+        <input type="password" id="sifre" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+        <div class="strength" id="str"></div>
+      </div>
+      <div class="field"><label>Confirm Password *</label><input type="password" id="sifre2" placeholder="Repeat password" autocomplete="new-password"></div>
+    </div>
+
+    <hr class="divider">
+    <div class="section-label">Company & Contact <span class="opt">(optional)</span></div>
+    <div class="row">
+      <div class="field"><label>Company</label><input type="text" id="sirket" placeholder="ACME Corp"></div>
+      <div class="field"><label>Phone</label><input type="tel" id="telefon" placeholder="+1 555 000 0000"></div>
+    </div>
+
+    <hr class="divider">
+    <div class="section-label">Social Profiles <span class="opt">(optional)</span></div>
+    <div class="field"><label>LinkedIn URL</label><input type="url" id="linkedin" placeholder="https://linkedin.com/in/username"></div>
+    <div class="row">
+      <div class="field"><label>Twitter / X</label><input type="text" id="twitter" placeholder="@username"></div>
+      <div class="field"><label>Website</label><input type="url" id="website" placeholder="https://yoursite.com"></div>
+    </div>
+
+    <button class="btn" id="btn" onclick="doRegister()">
+      <span id="btn-text">Create Account</span>
+      <div class="spinner" id="spin"></div>
+    </button>
+    <div class="msg" id="msg"></div>
+    <div class="login-link">Already have an account? <a href="/login.html">Sign in</a></div>
+  </div>
+</main>
+
+<script src="/auth.js"></script>
+<script>
+function checkStrength(v) {
+  const el = document.getElementById('str');
+  el.className = 'strength';
+  if (!v) return;
+  let sc = 0;
+  if (v.length >= 8) sc++;
+  if (/[A-Z]/.test(v) && /[a-z]/.test(v)) sc++;
+  if (/[0-9]/.test(v) || /[^A-Za-z0-9]/.test(v)) sc++;
+  if (sc === 1) el.classList.add('w');
+  else if (sc === 2) el.classList.add('m');
+  else el.classList.add('s');
+}
+
+function showMsg(text, type) {
+  const el = document.getElementById('msg');
+  el.textContent = text; el.className = 'msg ' + type; el.style.display = 'block';
+}
+
+async function doRegister() {
+  const btn  = document.getElementById('btn');
+  const spin = document.getElementById('spin');
+  const txt  = document.getElementById('btn-text');
+  btn.disabled = true; spin.style.display = 'block'; txt.style.display = 'none';
+
+  const data = {
+    ad:       document.getElementById('ad').value.trim(),
+    soyad:    document.getElementById('soyad').value.trim(),
+    email:    document.getElementById('email').value.trim(),
+    sifre:    document.getElementById('sifre').value,
+    sifre2:   document.getElementById('sifre2').value,
+    telefon:  document.getElementById('telefon').value.trim(),
+    sirket:   document.getElementById('sirket').value.trim(),
+    linkedin: document.getElementById('linkedin').value.trim(),
+    twitter:  document.getElementById('twitter').value.trim(),
+    website:  document.getElementById('website').value.trim()
+  };
+
+  const result = await AUTH.register(data);
+  btn.disabled = false; spin.style.display = 'none'; txt.style.display = 'block';
+
+  if (result.ok) {
+    showMsg(result.msg, 'ok');
+    btn.disabled = true;
+  } else {
+    showMsg(result.msg, 'err');
+  }
+}
+</script>
+</body>
+</html>
