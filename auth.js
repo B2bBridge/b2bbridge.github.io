@@ -106,7 +106,7 @@ const AUTH = (() => {
     const link = window.location.origin + '/activate.syl/?token=' + user.token + '&id=' + user._id;
     const name = (user.ad + ' ' + user.soyad).trim();
     try {
-      const resp = await fetch('https://b2bbridge-mail.kodmatik7.workers.dev', {
+      const resp = await fetch('https://b2bbridge-mail.b2bbridge.workers.dev', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ to: user.email, name: name, link: link })
