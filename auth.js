@@ -101,61 +101,24 @@ const AUTH = (() => {
   }
 
 
-  // ── Aktivasyon maili gonder ──────────────────────────────────
+  // ── Aktivasyon maili gonder — Cloudflare Worker proxy ─────
   async function aktivasyonMailiGonder(user) {
-    const baseUrl   = window.location.origin;
-    const link      = baseUrl + '/activate.syl/?token=' + user.token + '&id=' + user._id;
-    const adSoyad   = (user.ad + ' ' + user.soyad).trim();
-
-    const htmlBody =
-      '<div style="font-family:Segoe UI,sans-serif;max-width:560px;margin:0 auto">'
-      + '<div style="background:linear-gradient(135deg,#0066ff,#7b2fff);padding:2rem;text-align:center">'
-      + '<h1 style="color:#fff;margin:0;font-size:1.5rem">B2B BRIDGE</h1>'
-      + '<p style="color:rgba(255,255,255,.8);margin:.4rem 0 0;font-size:.88rem">Digital Procurement Infrastructure</p>'
-      + '</div>'
-      + '<div style="padding:2rem;background:#060d1a;color:#e8f4ff">'
-      + '<h2 style="color:#00c9ff;font-size:1.1rem;margin-bottom:.8rem">Welcome, ' + adSoyad + '!</h2>'
-      + '<p style="color:#8ab4cc;line-height:1.7;margin-bottom:1.5rem">Thank you for creating your B2B BRIDGE account. Click below to activate.</p>'
-      + '<div style="text-align:center;margin:1.5rem 0">'
-      + '<a href="' + link + '" style="background:linear-gradient(135deg,#0066ff,#7b2fff);color:#fff;padding:.8rem 2rem;border-radius:8px;text-decoration:none;font-weight:700;display:inline-block">Activate My Account</a>'
-      + '</div>'
-      + '<p style="color:#5a7a94;font-size:.8rem">Or copy this link: ' + link + '</p>'
-      + '<hr style="border-color:#1a2e4a;margin:1.5rem 0">'
-      + '<p style="color:#3a5a74;font-size:.75rem">Do not reply — this mailbox is not monitored.</p>'
-      + '</div></div>';
-
-    // Resend API key'i SylAmbar'dan al
-    const apiKey = await resendKeyAl();
-
-    if (apiKey) {
-      try {
-        const resp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + apiKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            from: 'B2B BRIDGE <onboarding@resend.dev>',
-            to:   [user.email],
-            subject: 'Activate Your B2B BRIDGE Account',
-            html: htmlBody
-          })
-        });
-        const result = await resp.json();
-        if (result.id) {
-          console.log('Mail gonderildi:', result.id);
-          return true;
-        }
-        console.warn('Resend yaniti:', result);
-      } catch (e) {
-        console.warn('Mail hatasi:', e.message);
-      }
-    } else {
-      // API key yok — GitHub Actions dispatch dene
-      console.log('API key bulunamadi, dispatch deneniyor...');
+    const link = window.location.origin + '/activate.syl/?token=' + user.token + '&id=' + user._id;
+    const name = (user.ad + ' ' + user.soyad).trim();
+    try {
+      const resp = await fetch('https://b2bbridge-mail.kodmatik7.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: user.email, name: name, link: link })
+      });
+      const r = await resp.json();
+      if (r.success) { console.log('Mail gonderildi:', r.id); return true; }
+      console.warn('Mail hatasi:', r.error);
+      return false;
+    } catch(e) {
+      console.warn('Worker hatasi:', e.message);
+      return false;
     }
-    return false;
   }
 
   // ── Kayit ────────────────────────────────────────────────────
